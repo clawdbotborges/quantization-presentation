@@ -1,0 +1,411 @@
+{
+  "title": "Model Quantization: Run AI on Your Laptop",
+  "author": "Davi",
+  "duration": "~25 minutes",
+  "slides": [
+    {
+      "id": 1,
+      "title": "Model Quantization",
+      "subtitle": "Run AI on Your Laptop 💻",
+      "type": "title",
+      "narration": "Welcome! Today we're going to demystify model quantization - a technique that lets you run powerful AI models on your own laptop or Mac. If you've ever wondered how people run ChatGPT-like models locally without needing a data center, quantization is the answer. By the end of this presentation, you'll understand what quantization is, how it works, and how to use it yourself!",
+      "references": [
+        {
+          "title": "A Visual Guide to Quantization",
+          "author": "Maarten Grootendorst",
+          "url": "https://www.maartengrootendorst.com/blog/quantization/",
+          "description": "Comprehensive visual explanation of quantization concepts"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "The Size Problem",
+      "subtitle": "LLMs are massive",
+      "type": "problem",
+      "points": [
+        "A 70 billion parameter model needs 280GB of RAM",
+        "Most laptops have only 8-32GB of memory",
+        "GPU memory (VRAM) is even more limited",
+        "Cloud inference is expensive ($$$)",
+        "We want to run AI locally, privately, cheaply"
+      ],
+      "narration": "Here's the problem. Large language models are called 'large' for a reason. A model with 70 billion parameters, stored in standard 32-bit format, needs 280 gigabytes of RAM just to load. Most laptops have 8 to 32 gigabytes total. Even expensive gaming GPUs have maybe 24 gigabytes of VRAM. Running AI in the cloud works but it's expensive and you lose privacy. What if we could shrink these models to fit on regular hardware?",
+      "references": [
+        {
+          "title": "The Complete Guide to LLM Quantization",
+          "author": "LocalLLM.in",
+          "url": "https://localllm.in/blog/quantization-explained",
+          "description": "Detailed guide on LLM quantization with interactive calculators"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "What is Quantization?",
+      "subtitle": "Making models smaller",
+      "type": "content",
+      "points": [
+        "Compression technique for AI models",
+        "Reduces the precision of numbers",
+        "Like converting high-res images to smaller files",
+        "Model stays smart, just takes less space",
+        "Can reduce size by 75-87%!"
+      ],
+      "highlight": "Up to 87% smaller!",
+      "narration": "Quantization is a compression technique that reduces the precision of the numbers in an AI model. Think of it like converting a high-resolution photo to a smaller JPEG. You lose a tiny bit of quality, but the image is much smaller and still looks great. With quantization, a 280 gigabyte model can shrink to 35 gigabytes or less - an 87% reduction! The model still works well, it just uses less precise numbers internally.",
+      "references": [
+        {
+          "title": "Demystifying Quantizations for LLMs",
+          "author": "Cast.AI",
+          "url": "https://cast.ai/blog/demystifying-quantizations-llms/",
+          "description": "Technical deep-dive into quantization methods with practical examples"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "The Math Made Simple",
+      "subtitle": "Bits and precision",
+      "type": "concept",
+      "analogy": {
+        "title": "Think of it like rulers",
+        "traditional": "32-bit: A ruler with millions of tiny marks - super precise",
+        "vllm": "4-bit: A ruler with only 16 marks - less precise but good enough"
+      },
+      "points": [
+        "FP32: 32 bits per number (standard)",
+        "FP16: 16 bits (half precision)",
+        "INT8: 8 bits (75% smaller)",
+        "INT4: 4 bits (87.5% smaller)"
+      ],
+      "narration": "Let me explain the math simply. Computers store numbers using bits. More bits means more precision. Standard models use 32 bits per number - that's like a ruler with millions of tiny marks. But we can use fewer bits. 16 bits is half precision. 8 bits is called INT8. 4 bits is INT4. Each step down cuts the size dramatically. Going from 32 bits to 4 bits shrinks the model by 87.5 percent! The trick is losing as little accuracy as possible.",
+      "references": [
+        {
+          "title": "A Visual Guide to Quantization - Data Types",
+          "author": "Maarten Grootendorst",
+          "url": "https://www.maartengrootendorst.com/blog/quantization/#how-to-represent-numerical-values",
+          "description": "Visual explanation of floating point and integer representations"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "How Much Smaller?",
+      "subtitle": "Real size comparisons",
+      "type": "benchmark",
+      "comparisons": [
+        { "label": "Original (FP32)", "value": 100, "time": "280 GB" },
+        { "label": "8-bit (INT8)", "value": 25, "time": "70 GB" },
+        { "label": "4-bit (INT4)", "value": 12.5, "time": "35 GB" }
+      ],
+      "metrics": [
+        "70B model: 280GB → 35GB (fits on Mac Studio!)",
+        "13B model: 52GB → 6.5GB (fits on MacBook!)",
+        "7B model: 28GB → 3.5GB (fits on any laptop!)"
+      ],
+      "narration": "Let's see real numbers. A 70 billion parameter model in standard precision needs 280 gigabytes. Quantized to 8-bit, that drops to 70 gigabytes. At 4-bit, just 35 gigabytes - it fits on a Mac Studio! A 13 billion parameter model goes from 52 gigs to just 6.5 gigs - that's MacBook territory. A 7 billion parameter model? Only 3.5 gigabytes quantized. That runs on almost any modern laptop. This is why quantization is revolutionary.",
+      "references": [
+        {
+          "title": "LLM Model Size Calculator",
+          "author": "LocalLLM.in",
+          "url": "https://localllm.in/blog/quantization-explained#llm-model-size-calculator",
+          "description": "Interactive calculator for estimating quantized model sizes"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Quantization Methods",
+      "subtitle": "The big three",
+      "type": "features",
+      "features": [
+        {
+          "icon": "🎮",
+          "title": "GPTQ",
+          "desc": "GPU optimized, great for servers"
+        },
+        {
+          "icon": "🧠",
+          "title": "AWQ",
+          "desc": "Activation-aware, best accuracy"
+        },
+        {
+          "icon": "💻",
+          "title": "GGUF",
+          "desc": "CPU optimized, perfect for laptops"
+        },
+        {
+          "icon": "⚖️",
+          "title": "SmoothQuant",
+          "desc": "Handles outliers well"
+        }
+      ],
+      "narration": "There are several quantization methods, each with strengths. GPTQ was the first to achieve 4-bit quantization for LLMs - it's optimized for GPUs and great for servers. AWQ, or Activation-Aware Weight Quantization, protects the most important weights and often has the best accuracy. GGUF is optimized for CPUs and is perfect for laptops and Macs. SmoothQuant handles tricky cases where some numbers are outliers. For running models locally, GGUF is usually your best friend.",
+      "references": [
+        {
+          "title": "LLM Quantization | GPTQ | QAT | AWQ | GGUF",
+          "author": "Siddharth Vij",
+          "url": "https://medium.com/@siddharth.vij10/llm-quantization-gptq-qat-awq-gguf-ggml-ptq-2e172cd1b3b5",
+          "description": "Comparison of major quantization methods"
+        },
+        {
+          "title": "Which Quantization Method is Right for You?",
+          "author": "Maarten Grootendorst Newsletter",
+          "url": "https://newsletter.maartengrootendorst.com/p/which-quantization-method-is-right",
+          "description": "Decision guide for choosing quantization methods"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "GGUF Deep Dive",
+      "subtitle": "The local inference champion",
+      "type": "content",
+      "points": [
+        "Created by the llama.cpp project",
+        "Optimized for CPU inference",
+        "Works on Mac, Windows, Linux",
+        "Can offload layers to GPU for speed boost",
+        "Most popular format for local LLMs"
+      ],
+      "narration": "GGUF deserves special attention because it's the format you'll use most for local inference. It was created by the llama.cpp project and is optimized for running on CPUs. This is huge because most people don't have expensive GPUs, but everyone has a CPU. GGUF works on Mac, Windows, and Linux. It can even offload some work to your GPU if you have one, giving you the best of both worlds. It's become the standard for running LLMs locally.",
+      "references": [
+        {
+          "title": "GGUF File Format Specification",
+          "author": "GGML Project",
+          "url": "https://github.com/ggml-org/ggml/blob/master/docs/gguf.md",
+          "description": "Official documentation for the GGUF file format"
+        },
+        {
+          "title": "LLMs on CPU: The Power of Quantization with GGUF",
+          "author": "Ionio.AI",
+          "url": "https://www.ionio.ai/blog/llms-on-cpu-the-power-of-quantization-with-gguf-awq-gptq",
+          "description": "Practical guide to running LLMs on CPU with GGUF"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Understanding Names",
+      "subtitle": "Q4_K_M decoded",
+      "type": "tips",
+      "tips": [
+        "Q = Quantized",
+        "Number (4, 5, 8) = bits per weight",
+        "K = K-means optimization (smarter compression)",
+        "Size letter: S=Small, M=Medium, L=Large blocks",
+        "Example: Q4_K_M = 4-bit, K-means, Medium blocks"
+      ],
+      "narration": "When downloading models, you'll see names like Q4_K_M. Let me decode this. Q means quantized. The number is how many bits per weight - Q4 means 4 bits, Q8 means 8 bits. K means K-means optimization, a smarter compression technique. The last letter is block size: S for small, M for medium, L for large. So Q4_K_M means 4-bit quantization with K-means optimization on medium-sized blocks. Q4_K_M is the sweet spot for most users - great quality and small size.",
+      "references": [
+        {
+          "title": "Understanding GGUF Naming Conventions",
+          "author": "LocalLLM.in",
+          "url": "https://localllm.in/blog/quantization-explained#understanding-quantization-naming-conventions-in-gguf",
+          "description": "Complete guide to GGUF quantization naming"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Quality vs Size",
+      "subtitle": "The tradeoffs",
+      "type": "benchmark",
+      "comparisons": [
+        { "label": "Q8_0", "value": 100, "time": "~100% quality" },
+        { "label": "Q5_K_M", "value": 70, "time": "~98% quality" },
+        { "label": "Q4_K_M", "value": 50, "time": "~95% quality" },
+        { "label": "Q3_K_S", "value": 35, "time": "~90% quality" }
+      ],
+      "metrics": [
+        "Q8_0: Minimal quality loss, 2x smaller",
+        "Q4_K_M: Sweet spot, 4x smaller, 95% quality",
+        "Q3 and below: Aggressive, noticeable degradation"
+      ],
+      "narration": "There's always a tradeoff between size and quality. Q8 keeps nearly 100% of the original quality - most people can't tell the difference. Q5_K_M retains about 98% quality while being significantly smaller. Q4_K_M is the popular choice - 95% quality at one quarter the size. Below Q4, quality starts to drop noticeably. Q3 is for extreme cases where you need the smallest possible size. My recommendation: start with Q4_K_M. It's the best balance for most use cases.",
+      "references": [
+        {
+          "title": "Complete Guide to LLM Quantization with vLLM: Benchmarks",
+          "author": "JarvisLabs",
+          "url": "https://docs.jarvislabs.ai/blog/vllm-quantization-complete-guide-benchmarks",
+          "description": "Performance benchmarks for different quantization levels"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Running on Mac",
+      "subtitle": "Apple Silicon is amazing for this",
+      "type": "features",
+      "features": [
+        {
+          "icon": "🦙",
+          "title": "llama.cpp",
+          "desc": "Core engine, command line"
+        },
+        {
+          "icon": "🦙",
+          "title": "Ollama",
+          "desc": "Easy to use, one command"
+        },
+        {
+          "icon": "🍎",
+          "title": "MLX",
+          "desc": "Apple's native ML framework"
+        },
+        {
+          "icon": "🖥️",
+          "title": "LM Studio",
+          "desc": "Beautiful GUI, no coding"
+        }
+      ],
+      "narration": "If you have a Mac with Apple Silicon - M1, M2, M3, or M4 - you're in luck! These chips have unified memory, meaning your RAM is also your GPU memory. This makes them incredible for running local LLMs. You have several options. Llama.cpp is the core engine - it's command line but very powerful. Ollama wraps llama.cpp in an easy interface - just one command to run models. MLX is Apple's native ML framework, optimized for their chips. LM Studio gives you a beautiful graphical interface with no coding required.",
+      "references": [
+        {
+          "title": "Performance of llama.cpp on Apple Silicon",
+          "author": "GitHub Discussion",
+          "url": "https://github.com/ggml-org/llama.cpp/discussions/4167",
+          "description": "Community benchmarks for different Apple Silicon chips"
+        },
+        {
+          "title": "Production-Grade Local LLM Inference on Apple Silicon",
+          "author": "arXiv Paper",
+          "url": "https://arxiv.org/abs/2511.05502",
+          "description": "Academic comparison of MLX, llama.cpp, Ollama on Mac"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "What Can You Run?",
+      "subtitle": "By your RAM",
+      "type": "tips",
+      "tips": [
+        "8GB RAM: 7B models (Q4) - basic chat",
+        "16GB RAM: 7B-13B models - good quality",
+        "32GB RAM: 13B-30B models - excellent quality",
+        "64GB RAM: 30B-70B models - near-cloud quality",
+        "96GB+ RAM: Full 70B+ models at higher precision"
+      ],
+      "narration": "Let's get practical. What can you actually run on your Mac? With 8 gigabytes of RAM, you can run 7 billion parameter models at Q4 - good for basic chat. 16 gigabytes opens up larger 7B and 13B models with better quality settings. 32 gigabytes lets you run 13B to 30B models - excellent quality. 64 gigabytes handles 30B to 70B models - approaching cloud quality. If you have 96 gigs or more, you can run the largest models at higher precision. Check your Mac's RAM in About This Mac.",
+      "references": [
+        {
+          "title": "How to run llama.cpp on Mac in 2025",
+          "author": "t81dev",
+          "url": "https://t81dev.medium.com/how-to-run-llama-cpp-on-mac-in-2025-local-ai-on-apple-silicon-2e4f8aba70e4",
+          "description": "Practical guide with RAM requirements and performance tips"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "The Ecosystem",
+      "subtitle": "How it all connects",
+      "type": "concept",
+      "analogy": {
+        "title": "The AI Stack",
+        "traditional": "Hugging Face: Find and download models",
+        "vllm": "Quantization: Shrink them to fit your hardware"
+      },
+      "points": [
+        "Find models on Hugging Face Hub",
+        "Look for GGUF versions (TheBloke is popular)",
+        "Download the Q4_K_M variant",
+        "Run with Ollama, LM Studio, or llama.cpp",
+        "For servers: use vLLM with GPTQ/AWQ"
+      ],
+      "narration": "Let me connect this to what we learned before. You find models on Hugging Face - look for GGUF versions, TheBloke is a popular uploader. Download the Q4_K_M variant for a good balance. Run it locally with Ollama, LM Studio, or llama.cpp. For server deployments, use vLLM with GPTQ or AWQ quantized models for maximum throughput. Hugging Face stores the models, quantization makes them small, and tools like Ollama or vLLM run them. It's a beautiful ecosystem!",
+      "references": [
+        {
+          "title": "vLLM Documentation - Quantization",
+          "author": "vLLM Project",
+          "url": "https://docs.vllm.ai/en/latest/features/quantization/",
+          "description": "Official guide to using quantized models with vLLM"
+        },
+        {
+          "title": "TheBloke on Hugging Face",
+          "author": "Tom Jobbins",
+          "url": "https://huggingface.co/TheBloke",
+          "description": "Popular source for quantized GGUF models"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Getting Started",
+      "subtitle": "Try it in 5 minutes",
+      "type": "code",
+      "steps": [
+        {
+          "title": "1. Install Ollama",
+          "code": "# Download from ollama.com or:\nbrew install ollama",
+          "note": "One-time setup"
+        },
+        {
+          "title": "2. Run a model",
+          "code": "ollama run llama3.2",
+          "note": "Downloads and starts chatting!"
+        },
+        {
+          "title": "3. That's it!",
+          "code": "# You're running AI locally!\n# Try: ollama run mistral\n# Or:  ollama run codellama",
+          "note": "Explore different models"
+        }
+      ],
+      "narration": "Ready to try it? Getting started is incredibly easy with Ollama. First, install Ollama - you can download from ollama.com or use brew install ollama on Mac. Then just run 'ollama run llama3.2' and it downloads a quantized model and starts chatting immediately. That's it! Two commands and you're running AI locally. Try different models like Mistral for general chat or CodeLlama for coding help. Welcome to local AI!",
+      "references": [
+        {
+          "title": "Ollama Official Website",
+          "author": "Ollama",
+          "url": "https://ollama.com",
+          "description": "Download and documentation for Ollama"
+        },
+        {
+          "title": "Ollama Model Library",
+          "author": "Ollama",
+          "url": "https://ollama.com/library",
+          "description": "Browse available models for Ollama"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Tips & Tricks",
+      "subtitle": "Best practices",
+      "type": "tips",
+      "tips": [
+        "Start with Q4_K_M - best quality/size balance",
+        "Use Q5_K_M if you have extra RAM for better quality",
+        "Close other apps to free up memory",
+        "For coding: use CodeLlama or DeepSeek Coder",
+        "Context size (-c) affects RAM - start with 4096"
+      ],
+      "narration": "Some tips from experience. Start with Q4_K_M quantization - it's the sweet spot for most people. If you have extra RAM, try Q5_K_M for slightly better quality. Close other applications when running large models to free up memory. For coding assistance, specialized models like CodeLlama or DeepSeek Coder work great. The context size, set with the -c flag, affects memory usage - start with 4096 tokens and increase if needed. And remember: bigger isn't always better. A well-tuned 7B model often beats a poorly-run 70B model!",
+      "references": [
+        {
+          "title": "llama.cpp guide - Running LLMs locally",
+          "author": "SteelPh0enix Blog",
+          "url": "https://blog.steelph0enix.dev/posts/llama-cpp-guide/",
+          "description": "Comprehensive guide to llama.cpp usage and optimization"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Thank You!",
+      "subtitle": "Questions?",
+      "type": "end",
+      "contact": "Now go run AI on your laptop! 🚀",
+      "narration": "That's model quantization in a nutshell! You now understand how quantization shrinks massive AI models to fit on your laptop. You know the different methods like GPTQ, AWQ, and GGUF. You can decode names like Q4_K_M. And you know how to get started with Ollama. Combined with Hugging Face for finding models and vLLM for serving them, you have the complete picture. Thank you for watching - now go run some AI on your laptop!",
+      "references": [
+        {
+          "title": "All Resources",
+          "author": "Various",
+          "url": "https://huggingface.co/docs/transformers/quantization",
+          "description": "Hugging Face official quantization documentation"
+        }
+      ]
+    }
+  ]
+}
